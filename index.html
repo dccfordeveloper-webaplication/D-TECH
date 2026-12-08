@@ -36,12 +36,15 @@ td.n,th.n{text-align:right}.low{color:var(--r);font-weight:700}
 .step-num{background:var(--p);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
 code,pre{background:#f1f5f9;border:1px solid var(--l);border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
 code{padding:2px 5px}pre{padding:10px;overflow-x:auto;margin:6px 0}
-dialog{border:0;border-radius:14px;padding:18px;width:min(420px,94vw);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#172033aa}
+dialog{border:0;border-radius:14px;padding:18px;width:min(440px,94vw);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#172033aa}
 label{display:block;margin:9px 0 3px;font-weight:600;font-size:12px}
 input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius:8px;font:inherit;background:#fff;color:var(--t)}
-.tot{font-size:22px;font-weight:800;margin:8px 0}.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.tot{font-size:22px;font-weight:800;margin:8px 0}.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .warn{background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
 .ck{display:flex;gap:8px;align-items:flex-start;font-weight:700;margin-top:8px}.ck input{width:auto;margin-top:2px}
+.tabs-auth{display:flex;gap:6px;margin-top:10px}
+.tabs-auth button{flex:1;padding:6px 8px;font-size:12px}
+.tabs-auth button.on{background:var(--p);color:#fff;border-color:var(--p)}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99;max-width:92vw}
 </style>
 </head>
@@ -55,7 +58,7 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
     <button data-v="keu">Keuangan</button>
     <button data-v="pcs">Kelola PC &amp; Panduan</button>
   </nav>
-  <span class="m" id="sync"></span><button onclick="openSet()" title="Pengaturan Tarif & Paket">⚙️</button>
+  <span class="m" id="sync"></span><button onclick="openSet()" title="Pengaturan Tarif, Paket & User">⚙️</button>
 </header>
 <main>
 
@@ -179,11 +182,21 @@ start "" pythonw C:\Billing\agent.py</pre>
 
 </main>
 
-<!-- DIALOG LOGIN -->
-<dialog id="dLogin"><h3>Masuk Kasir</h3><div class="m">Gunakan akun staf yang terdaftar di Authentication Supabase Anda.</div>
-  <label>Email</label><input id="lM" type="email" autocomplete="username">
-  <label>Password</label><input id="lP" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-  <div class="ft"><button class="p" onclick="login()">Masuk</button></div></dialog>
+<!-- DIALOG LOGIN & DAFTAR USER -->
+<dialog id="dLogin">
+  <h3 id="authTitle">Masuk Kasir</h3>
+  <div class="m" id="authSub">Gunakan akun staf yang terdaftar di Authentication Supabase Anda.</div>
+  <div class="tabs-auth">
+    <button type="button" id="tabIn" class="on" onclick="switchAuthMode('in')">Masuk</button>
+    <button type="button" id="tabUp" onclick="switchAuthMode('up')">＋ Daftar User Baru</button>
+  </div>
+  <label>Email</label><input id="lM" type="email" autocomplete="username" placeholder="kasir@domain.com">
+  <label>Password (minimal 6 karakter)</label><input id="lP" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()">
+  <div id="authInfo" class="m" style="margin-top:6px" hidden>Akun baru akan didaftarkan ke Supabase Auth. Jika konfirmasi email aktif, cek inbox setelah mendaftar.</div>
+  <div class="ft">
+    <button type="button" class="p" id="bAuthSubmit" onclick="submitAuth()">Masuk</button>
+  </div>
+</dialog>
 
 <!-- DIALOG TAMBAH / EDIT PC -->
 <dialog id="dPc"><h3 id="pcT">Tambah Komputer Klien</h3>
@@ -234,11 +247,21 @@ start "" pythonw C:\Billing\agent.py</pre>
   <label>Metode</label><select id="exM"><option>Cash</option><option>Cashless</option></select>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="saveExp()">Simpan</button></div></dialog>
 
-<!-- DIALOG PENGATURAN TARIF & PAKET -->
-<dialog id="dSet"><h3>Pengaturan Tarif &amp; Paket</h3>
+<!-- DIALOG PENGATURAN TARIF, PAKET & USER -->
+<dialog id="dSet"><h3>Pengaturan Tarif, Paket &amp; User</h3>
   <label>Tarif per menit-blok (Rp per 10 menit, dipakai bila tanpa paket)</label><div style="display:flex;gap:6px"><input id="stRate" type="number" min="0" step="100"><button onclick="saveRate()">Simpan</button></div>
   <label>Paket Billing</label><div id="pkL"></div>
   <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-top:8px"><input id="pkN" placeholder="Nama paket"><input id="pkM" type="number" placeholder="Menit"><input id="pkP" type="number" placeholder="Harga"><button onclick="addPkg()">＋</button></div>
+
+  <hr style="border:0;border-top:1px solid var(--l);margin:14px 0">
+  <label>Tambah Akses User Kasir Baru</label>
+  <div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:6px">
+    <input id="newUserEmail" type="email" placeholder="Email user baru">
+    <input id="newUserPass" type="password" placeholder="Password (min 6)">
+    <button type="button" class="p" onclick="addUserFromAdmin()">Daftar</button>
+  </div>
+  <div id="staffL" style="margin-top:8px"></div>
+
   <div class="ft"><button class="d" onclick="logout()">Keluar Akun</button><button class="p" onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
 <div id="toast"></div>
 
@@ -250,26 +273,111 @@ const $ = id => document.getElementById(id);
 const rp = n => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(+n || 0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-let sb, view = 'billing', mode, P, q = {}, edit = null, editPc = null, deb;
-const S = { pcs: [], prods: [], pkgs: [], rate: 1000, secret: '', sel: null, cart: {}, cartPc: '', tod: [], fin: [] };
-function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3800); }
+let sb, view = 'billing', authMode = 'in', mode, P, q = {}, edit = null, editPc = null, deb;
+const S = { pcs: [], prods: [], pkgs: [], staff: [], rate: 1000, secret: '', sel: null, cart: {}, cartPc: '', tod: [], fin: [] };
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4200); }
 const online = p => p.last_seen && Date.now() - new Date(p.last_seen) < 45000;
 const active = p => p.status === 'dipakai' && p.end_time && new Date(p.end_time) > Date.now();
 const pcOf = id => S.pcs.find(p => p.id === id);
 const pcName = id => (pcOf(id) || {}).name || id;
 
-/* ---------- login & data ---------- */
+/* ---------- login & registrasi user ---------- */
 async function boot() {
   sb = supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, ''), SUPABASE_KEY);
   const { data } = await sb.auth.getSession();
   data.session ? start() : $('dLogin').showModal();
+}
+function switchAuthMode(m) {
+  authMode = m;
+  const isUp = m === 'up';
+  $('tabIn').classList.toggle('on', !isUp);
+  $('tabUp').classList.toggle('on', isUp);
+  $('authTitle').textContent = isUp ? 'Daftar User Kasir Baru' : 'Masuk Kasir';
+  $('authSub').textContent = isUp ? 'Buat akun email & password baru untuk akses aplikasi.' : 'Gunakan akun staf yang terdaftar di Authentication Supabase Anda.';
+  $('authInfo').hidden = !isUp;
+  $('bAuthSubmit').textContent = isUp ? 'Daftar User' : 'Masuk';
+}
+async function submitAuth() {
+  if (authMode === 'up') return registerUser($('lM').value.trim(), $('lP').value, true);
+  return login();
 }
 async function login() {
   const { error } = await sb.auth.signInWithPassword({ email: $('lM').value.trim(), password: $('lP').value });
   if (error) return toast('Login gagal: ' + error.message);
   $('lP').value = ''; $('dLogin').close(); start();
 }
+async function registerUser(email, password, fromLoginModal = false) {
+  if (!email || !email.includes('@')) return toast('Masukkan alamat email yang valid');
+  if (!password || password.length < 6) return toast('Password minimal 6 karakter');
+
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) return toast('Pendaftaran gagal: ' + error.message);
+
+  if (sb && data.session) {
+    await sb.from('staff').upsert({ email, role: 'kasir' }, { onConflict: 'email' }).catch(() => {});
+  }
+
+  if (data.session && fromLoginModal) {
+    $('lP').value = '';
+    $('dLogin').close();
+    toast('Akun berhasil dibuat dan langsung masuk');
+    start();
+  } else {
+    toast('Akun ' + email + ' berhasil didaftarkan. Periksa email konfirmasi jika diaktifkan di Supabase.');
+    if (fromLoginModal) {
+      $('lP').value = '';
+      switchAuthMode('in');
+    } else {
+      await loadStaffList();
+    }
+  }
+}
+async function addUserFromAdmin() {
+  const email = $('newUserEmail').value.trim();
+  const pass = $('newUserPass').value;
+  if (!email || !email.includes('@')) return toast('Masukkan email valid');
+  if (!pass || pass.length < 6) return toast('Password minimal 6 karakter');
+
+  const tempClient = supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, ''), SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  const { data, error } = await tempClient.auth.signUp({
+    email,
+    password: pass,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) return toast('Gagal menambah user: ' + error.message);
+
+  await sb.from('staff').upsert({ email, role: 'kasir' }, { onConflict: 'email' });
+  $('newUserEmail').value = '';
+  $('newUserPass').value = '';
+  toast('User ' + email + ' ditambahkan' + (data.user && !data.session ? ' (menunggu konfirmasi email bila aktif)' : ''));
+  await loadStaffList();
+}
+async function loadStaffList() {
+  if (!$('staffL')) return;
+  const r = await sb.from('staff').select('*').order('created_at', { ascending: false });
+  if (r.error) {
+    $('staffL').innerHTML = '<span class="m">Catatan daftar staf aktif setelah tabel <code>staff</code> dibuat di SQL Editor.</span>';
+    return;
+  }
+  S.staff = r.data || [];
+  $('staffL').innerHTML = S.staff.length
+    ? S.staff.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--l)"><span>${esc(u.email)} <span class="m">(${esc(u.role)})</span></span><button class="d" onclick="delStaffRow('${esc(u.id)}')">Hapus</button></div>`).join('')
+    : '<span class="m">Belum ada catatan user di tabel staff.</span>';
+}
+async function delStaffRow(id) {
+  if (confirm('Hapus catatan user ini dari daftar staf?')) {
+    await run(sb.from('staff').delete().eq('id', id), 'Catatan user dihapus');
+    await loadStaffList();
+  }
+}
 async function logout() { await sb.auth.signOut(); location.reload(); }
+
 let started = false;
 async function start() {
   if (started) return; started = true;
@@ -652,7 +760,13 @@ function csv() {
 }
 
 /* ---------- pengaturan ---------- */
-function openSet() { if (!sb) return; $('stRate').value = S.rate; pkList(); $('dSet').showModal(); }
+async function openSet() {
+  if (!sb) return;
+  $('stRate').value = S.rate;
+  pkList();
+  await loadStaffList();
+  $('dSet').showModal();
+}
 function pkList() { $('pkL').innerHTML = S.pkgs.map(k => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">${esc(k.name)} · ${k.minutes} mnt · ${rp(k.price)}<button class="d" onclick="delPkg('${esc(k.id)}')">Hapus</button></div>`).join('') || '<span class="m">Belum ada paket.</span>'; }
 async function saveRate() { const v = +$('stRate').value; if (!(v >= 0)) return; if (await run(sb.from('settings').update({ value: String(v) }).eq('key', 'rate_per_10min'), 'Tarif disimpan')) S.rate = v; }
 async function addPkg() {
