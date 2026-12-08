@@ -115,7 +115,7 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
 
 <dialog id="dPr"><h3 id="prT"></h3>
   <label>Nama</label><input id="prN"><label>Kategori</label><input id="prC" placeholder="Minuman / Makanan / Printing">
-  <label>Jenis</label><select id="prK"><option value="barang">Barang (berstok)</option><option value="jasa">Jasa (tanpa stok)</option></select>
+  <label>Jenis</label><select id="prK" onchange="toggleProdStock()"><option value="barang">Barang (berstok)</option><option value="jasa">Jasa (tanpa stok)</option></select>
   <label>Harga jual</label><input id="prP" type="number" min="0"><label>Modal / HPP</label><input id="prH" type="number" min="0" value="0">
   <div id="prSt"><label>Stok awal</label><input id="prS" type="number" min="0" value="0"></div>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="saveProd()">Simpan</button></div></dialog>
@@ -139,9 +139,9 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
 <div id="toast"></div>
 
 <script>
-/* ISI DUA NILAI INI: salin dari DCC APP (baris SUPABASE_URL dan SUPABASE_ANON) */
-const SUPABASE_URL = "PASTE_SUPABASE_URL";
-const SUPABASE_KEY = "PASTE_SUPABASE_ANON_KEY";
+/* Konfigurasi Supabase (Base Project URL & Anon Public Key) */
+const SUPABASE_URL = "https://rdwgtohoizmgzcmarybj.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkd2d0b2hvaXptZ3pjbWFyeWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzYzNTYsImV4cCI6MjEwNzkxMjM1Nn0._uxw-rNIysobQATHIOTha5Zhfk0HtYNwq4wQiejhlW8";
 
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(+n || 0));
@@ -157,8 +157,11 @@ const pcName = id => (pcOf(id) || {}).name || id;
 
 /* ---------- login & data ---------- */
 async function boot() {
-  if (SUPABASE_URL.includes('PASTE') || SUPABASE_KEY.includes('PASTE')) { document.body.innerHTML = '<p style="padding:30px">Isi SUPABASE_URL dan SUPABASE_KEY di bagian atas script index.html.</p>'; return; }
-  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('PASTE') || SUPABASE_KEY.includes('PASTE')) {
+    document.body.innerHTML = '<p style="padding:30px">Isi SUPABASE_URL dan SUPABASE_KEY di bagian atas script index.html.</p>';
+    return;
+  }
+  sb = supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, ''), SUPABASE_KEY);
   const { data } = await sb.auth.getSession();
   data.session ? start() : $('dLogin').showModal();
 }
@@ -187,17 +190,30 @@ async function refresh() {
     sb.from('wn_finance').select('kind,amount,method').gte('created_at', d0.toISOString())]);
   const e = r.find(x => x.error);
   if (e) { $('sync').textContent = 'gagal sinkron: ' + e.error.message; return; }
-  S.pcs = r[0].data; S.prods = r[1].data; S.pkgs = r[2].data; if (r[3].data) S.rate = +r[3].data.value; S.tod = r[4].data;
+  S.pcs = r[0].data || []; S.prods = r[1].data || []; S.pkgs = r[2].data || [];
+  if (r[3].data) S.rate = +r[3].data.value;
+  S.tod = r[4].data || [];
   if (S.sel && !pcOf(S.sel)) S.sel = null;
-  render(); if (view === 'keu') loadFin();
+  render();
+  if (view === 'keu') await loadFin();
   $('sync').textContent = 'tersinkron ' + new Date().toLocaleTimeString('id-ID');
 }
-async function run(p, msg) { const r = await p; if (r.error) { toast('Gagal: ' + r.error.message); return false; } toast(msg || 'Berhasil'); refresh(); return true; }
+async function run(p, msg) {
+  const r = await p;
+  if (r.error) { toast('Gagal: ' + r.error.message); return false; }
+  toast(msg || 'Berhasil');
+  await refresh();
+  return true;
+}
 
 /* ---------- tampilan ---------- */
-$('nav').onclick = e => { const v = e.target.dataset.v; if (!v) return; view = v;
+$('nav').onclick = e => {
+  const v = e.target.dataset.v; if (!v) return; view = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ['billing', 'kasir', 'stok', 'keu'].forEach(x => $('v-' + x).hidden = x !== v); if (v === 'keu') loadFin(); render(); };
+  ['billing', 'kasir', 'stok', 'keu'].forEach(x => $('v-' + x).hidden = x !== v);
+  if (v === 'keu') loadFin();
+  render();
+};
 function render() { renderBilling(); renderKasir(); renderStok(); }
 const MON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>';
 function renderBilling() {
@@ -277,13 +293,23 @@ function renderKasir() {
   $('kTot').textContent = rp(tot); $('kPay').disabled = !tot;
 }
 function addCart(id) { cartQty(id, 1); }
-function cartQty(id, d) { const p = S.prods.find(x => x.id === id); let n = (S.cart[id] || 0) + d;
+function cartQty(id, d) {
+  const p = S.prods.find(x => x.id === id);
+  if (!p) return;
+  let n = (S.cart[id] || 0) + d;
   if (p.kind === 'barang' && n > p.stock) { n = p.stock; toast('Stok hanya ' + p.stock); }
-  if (n <= 0) delete S.cart[id]; else S.cart[id] = n; renderKasir(); }
+  if (n <= 0) delete S.cart[id]; else S.cart[id] = n;
+  renderKasir();
+}
 function payCart() {
-  const items = Object.entries(S.cart).map(([id, qty]) => ({ id, qty })), pc = $('kPc').value || null;
-  const tot = items.reduce((a, i) => a + S.prods.find(p => p.id === i.id).price * i.qty, 0);
-  pay('Penjualan item' + (pc ? ' · ' + pcName(pc) : ''), tot, (m, c) => sb.rpc('wn_sell', { p_items: items, p_pc_id: pc, p_method: m, p_confirmed: c }));
+  const items = Object.entries(S.cart)
+    .map(([id, qty]) => ({ id, qty, prod: S.prods.find(p => p.id === id) }))
+    .filter(x => x.prod);
+  if (!items.length) return toast('Keranjang kosong atau produk tidak ditemukan');
+  const pc = $('kPc').value || null;
+  const tot = items.reduce((a, i) => a + i.prod.price * i.qty, 0);
+  const payload = items.map(({ id, qty }) => ({ id, qty }));
+  pay('Penjualan item' + (pc ? ' · ' + pcName(pc) : ''), tot, (m, c) => sb.rpc('wn_sell', { p_items: payload, p_pc_id: pc, p_method: m, p_confirmed: c }));
   P.done = () => { S.cart = {}; S.cartPc = ''; renderKasir(); };
 }
 
@@ -294,20 +320,25 @@ function renderStok() {
     <td class="n"><button onclick="openProd('${esc(p.id)}')">Edit</button> ${p.kind === 'barang' ? `<button class="p" onclick="openRs('${esc(p.id)}')">+ Stok</button>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="7" class="m">Belum ada produk.</td></tr>';
 }
+function toggleProdStock() {
+  $('prSt').hidden = !!edit || $('prK').value === 'jasa';
+}
 function openProd(id) {
   edit = id ? S.prods.find(p => p.id === id) : null; $('prT').textContent = edit ? 'Edit produk' : 'Produk / jasa baru';
   $('prN').value = edit ? edit.name : ''; $('prC').value = edit ? edit.category || '' : ''; $('prK').value = edit ? edit.kind : 'barang';
-  $('prP').value = edit ? edit.price : ''; $('prH').value = edit ? edit.cost : 0; $('prS').value = 0; $('prSt').hidden = !!edit; $('dPr').showModal();
+  $('prP').value = edit ? edit.price : ''; $('prH').value = edit ? edit.cost : 0; $('prS').value = 0;
+  toggleProdStock();
+  $('dPr').showModal();
 }
 async function saveProd() {
   const row = { name: $('prN').value.trim(), category: $('prC').value.trim(), kind: $('prK').value, price: +$('prP').value, cost: +$('prH').value || 0 };
   if (!row.name || !(row.price >= 0) || $('prP').value === '') return toast('Nama dan harga wajib diisi');
-  if (!edit) row.stock = row.kind === 'barang' ? parseInt($('prS').value) || 0 : 0;
+  if (!edit) row.stock = row.kind === 'barang' ? parseInt($('prS').value, 10) || 0 : 0;
   if (await run(edit ? sb.from('wn_products').update(row).eq('id', edit.id) : sb.from('wn_products').insert(row), 'Produk disimpan')) $('dPr').close();
 }
 function openRs(id) { edit = S.prods.find(p => p.id === id); $('rsT').textContent = 'Tambah stok · ' + edit.name; $('dRs').showModal(); }
 async function doRestock() {
-  const qty = parseInt($('rsQ').value); if (!(qty >= 1)) return toast('Jumlah minimal 1');
+  const qty = parseInt($('rsQ').value, 10); if (!(qty >= 1)) return toast('Jumlah minimal 1');
   if (await run(sb.rpc('wn_restock', { p_product: edit.id, p_qty: qty, p_cost: +$('rsC').value || 0, p_method: $('rsM').value }), 'Stok bertambah')) $('dRs').close();
 }
 
@@ -315,7 +346,7 @@ async function doRestock() {
 async function loadFin() {
   const a = new Date($('fFrom').value + 'T00:00:00'), b = new Date($('fTo').value + 'T00:00:00'); b.setDate(b.getDate() + 1);
   const r = await sb.from('wn_finance').select('*').gte('created_at', a.toISOString()).lt('created_at', b.toISOString()).order('created_at', { ascending: false }).limit(2000);
-  if (r.error) return toast('Gagal: ' + r.error.message); S.fin = r.data;
+  if (r.error) return toast('Gagal: ' + r.error.message); S.fin = r.data || [];
   const sum = f => S.fin.filter(f).reduce((s, x) => s + +x.amount, 0), inc = sum(x => x.kind === 'pemasukan'), out = sum(x => x.kind === 'pengeluaran');
   $('fSum').innerHTML = `<div class="card"><span class="m">Pemasukan</span><b class="in">${rp(inc)}</b></div><div class="card"><span class="m">Pengeluaran</span><b class="out">${rp(out)}</b></div>
     <div class="card"><span class="m">Selisih</span><b>${rp(inc - out)}</b></div><div class="card"><span class="m">Masuk Cash / Cashless</span><b style="font-size:14px">${rp(sum(x => x.kind === 'pemasukan' && x.method === 'Cash'))} / ${rp(sum(x => x.kind === 'pemasukan' && x.method === 'Cashless'))}</b></div>`;
@@ -325,12 +356,16 @@ async function loadFin() {
 function openExp() { $('exD').value = ''; $('exA').value = ''; $('dEx').showModal(); }
 async function saveExp() {
   const amount = +$('exA').value; if (!(amount > 0)) return toast('Isi jumlah pengeluaran');
-  if (await run(sb.from('wn_finance').insert({ kind: 'pengeluaran', category: $('exC').value, description: $('exD').value.trim(), amount, method: $('exM').value }), 'Pengeluaran dicatat')) { $('dEx').close(); loadFin(); }
+  if (await run(sb.from('wn_finance').insert({ kind: 'pengeluaran', category: $('exC').value, description: $('exD').value.trim(), amount, method: $('exM').value }), 'Pengeluaran dicatat')) {
+    $('dEx').close();
+  }
 }
 function csv() {
   const c = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const t = ['Waktu,Jenis,Kategori,Keterangan,Metode,Jumlah', ...S.fin.map(x => [new Date(x.created_at).toLocaleString('id-ID'), x.kind, x.category, x.description, x.method, x.amount].map(c).join(','))].join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' })); a.download = 'keuangan-' + $('fFrom').value + '_' + $('fTo').value + '.csv'; a.click();
+  const url = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'keuangan-' + $('fFrom').value + '_' + $('fTo').value + '.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* ---------- pengaturan ---------- */
@@ -340,9 +375,16 @@ async function saveRate() { const v = +$('stRate').value; if (!(v >= 0)) return;
 async function addPkg() {
   const row = { name: $('pkN').value.trim(), minutes: +$('pkM').value, price: +$('pkP').value };
   if (!row.name || row.minutes < 10 || row.minutes % 10 || !(row.price >= 0) || $('pkP').value === '') return toast('Isi nama, menit (kelipatan 10), dan harga');
-  if (await run(sb.from('wn_packages').insert(row), 'Paket ditambah')) { $('pkN').value = $('pkM').value = $('pkP').value = ''; setTimeout(pkList, 700); }
+  if (await run(sb.from('wn_packages').insert(row), 'Paket ditambah')) {
+    $('pkN').value = $('pkM').value = $('pkP').value = '';
+    pkList();
+  }
 }
-async function delPkg(id) { if (confirm('Hapus paket ini?') && await run(sb.from('wn_packages').delete().eq('id', id), 'Paket dihapus')) setTimeout(pkList, 700); }
+async function delPkg(id) {
+  if (confirm('Hapus paket ini?') && await run(sb.from('wn_packages').delete().eq('id', id), 'Paket dihapus')) {
+    pkList();
+  }
+}
 boot();
 </script>
 </body>
