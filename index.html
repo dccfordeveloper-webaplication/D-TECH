@@ -10,27 +10,33 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--t);font:14px/1.4 system-ui,"Segoe UI",sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:8px 18px;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header b{font-size:16px}nav{display:flex;gap:4px;flex:1}nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
+header b{font-size:16px}nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button.on{background:var(--p);color:#fff;border-color:var(--p)}
 main{padding:14px 18px}.m{color:var(--m);font-size:12px}
 button{border:1px solid var(--l);background:#fff;border-radius:8px;padding:7px 11px;font:inherit;font-weight:600;cursor:pointer;color:var(--t)}
 button:hover:not(:disabled){filter:brightness(.95)}button:disabled{opacity:.4;cursor:not-allowed}
-button.p{background:var(--p);border-color:var(--p);color:#fff}button.d{color:var(--r)}
+button.p{background:var(--p);border-color:var(--p);color:#fff}button.d{color:var(--r)}button.g{background:var(--g);border-color:var(--g);color:#fff}
 .bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border:1px solid var(--l);border-radius:10px;margin-bottom:10px;align-items:center}
 .stats{display:flex;gap:14px;margin-left:auto;font-size:12px;flex-wrap:wrap}.stats b{font-size:15px}
 .grid{display:flex;flex-wrap:wrap;gap:10px}
-.pc{width:136px;padding:10px 6px;border:2px solid var(--l);border-radius:10px;background:#fff;text-align:center;cursor:pointer;user-select:none}
+.pc{width:142px;padding:10px 6px;border:2px solid var(--l);border-radius:10px;background:#fff;text-align:center;cursor:pointer;user-select:none;transition:.15s}
 .pc.sel{border-color:var(--p);box-shadow:0 0 0 3px #4f63e633}.pc svg{width:52px;height:52px}
 .pc.free svg{color:var(--b)}.pc.use svg{color:var(--g)}.pc.off svg{color:var(--r)}
 .pc b{display:block}.pc .tm{font-weight:700;font-variant-numeric:tabular-nums;min-height:18px}.pc .tm.low{color:var(--r)}
-.card{background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px}
-.two{display:grid;grid-template-columns:1fr 340px;gap:12px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--l);border-radius:12px;padding:14px}
+.two{display:grid;grid-template-columns:1fr 360px;gap:12px}@media(max-width:900px){.two{grid-template-columns:1fr}}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .prod{text-align:left;padding:10px}.prod b{display:block}.prod.out{opacity:.45}
-table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--l);text-align:left}th{font-size:11px;text-transform:uppercase;color:var(--m)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--l);text-align:left}th{font-size:11px;text-transform:uppercase;color:var(--m)}
 td.n,th.n{text-align:right}.low{color:var(--r);font-weight:700}
 .sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sum .card{flex:1;min-width:140px}.sum b{font-size:18px;display:block}
 .in{color:var(--g)}.out{color:var(--r)}
-dialog{border:0;border-radius:14px;padding:18px;width:min(400px,94vw);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#172033aa}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.badge.on{background:#dcfce7;color:#15803d}.badge.off{background:#fee2e2;color:#b91c1c}
+.step{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.step-num{background:var(--p);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+code,pre{background:#f1f5f9;border:1px solid var(--l);border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+code{padding:2px 5px}pre{padding:10px;overflow-x:auto;margin:6px 0}
+dialog{border:0;border-radius:14px;padding:18px;width:min(420px,94vw);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#172033aa}
 label{display:block;margin:9px 0 3px;font-weight:600;font-size:12px}
 input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius:8px;font:inherit;background:#fff;color:var(--t)}
 .tot{font-size:22px;font-weight:800;margin:8px 0}.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
@@ -43,13 +49,17 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
 <header>
   <b>🖥️ KasirKu Billing</b>
   <nav id="nav">
-    <button data-v="billing" class="on">Billing</button><button data-v="kasir">Kasir Item</button>
-    <button data-v="stok">Stok</button><button data-v="keu">Keuangan</button>
+    <button data-v="billing" class="on">Billing</button>
+    <button data-v="kasir">Kasir Item</button>
+    <button data-v="stok">Stok</button>
+    <button data-v="keu">Keuangan</button>
+    <button data-v="pcs">Kelola PC &amp; Panduan</button>
   </nav>
-  <span class="m" id="sync"></span><button onclick="openSet()">⚙️</button>
+  <span class="m" id="sync"></span><button onclick="openSet()" title="Pengaturan Tarif & Paket">⚙️</button>
 </header>
 <main>
-<!-- BILLING -->
+
+<!-- 1. BILLING -->
 <section id="v-billing">
   <div class="bar">
     <button class="p" id="bStart" onclick="openStart('start')">▶ Mulai</button>
@@ -64,7 +74,8 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
   </div>
   <div class="grid" id="grid"></div>
 </section>
-<!-- KASIR ITEM -->
+
+<!-- 2. KASIR ITEM -->
 <section id="v-kasir" hidden>
   <div class="two">
     <div class="card"><input id="kQ" placeholder="Cari produk / jasa…" oninput="renderKasir()"><div class="prods" id="prods"></div></div>
@@ -75,12 +86,14 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
     </div>
   </div>
 </section>
-<!-- STOK -->
+
+<!-- 3. STOK -->
 <section id="v-stok" hidden>
   <div class="bar"><button class="p" onclick="openProd()">＋ Produk / Jasa</button><span class="m">Stok ≤ 5 ditandai merah. Jasa (mis. printing) tidak berstok.</span></div>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Nama</th><th>Kategori</th><th>Jenis</th><th class="n">Harga</th><th class="n">Modal</th><th class="n">Stok</th><th></th></tr></thead><tbody id="tStok"></tbody></table></div>
 </section>
-<!-- KEUANGAN -->
+
+<!-- 4. KEUANGAN -->
 <section id="v-keu" hidden>
   <div class="bar">
     <input type="date" id="fFrom" style="width:auto" onchange="loadFin()"><span>s/d</span><input type="date" id="fTo" style="width:auto" onchange="loadFin()">
@@ -89,13 +102,98 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
   <div class="sum" id="fSum"></div>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Metode</th><th class="n">Jumlah</th></tr></thead><tbody id="tFin"></tbody></table></div>
 </section>
+
+<!-- 5. KELOLA PC & PANDUAN KLIEN -->
+<section id="v-pcs" hidden>
+  <div class="bar">
+    <button class="p" onclick="openPcForm()">＋ Tambah PC Klien</button>
+    <button class="g" onclick="downloadAgent()">⬇ Unduh agent.py (Sudah Terkonfigurasi)</button>
+    <button onclick="refresh()">↻ Sinkronkan Sekarang</button>
+    <span class="m" style="margin-left:auto">Status Online otomatis diperbarui setiap 5 detik oleh agent PC.</span>
+  </div>
+
+  <div class="two">
+    <div class="card" style="overflow-x:auto">
+      <h3 style="margin-top:0">Daftar Komputer Klien</h3>
+      <table>
+        <thead>
+          <tr><th>ID Komputer (Hostname)</th><th>Nama Tampilan</th><th>Koneksi</th><th>Terakhir Aktif</th><th class="n">Aksi</th></tr>
+        </thead>
+        <tbody id="tPcs"></tbody>
+      </table>
+      <div class="warn" style="margin-top:14px">
+        <b>Client Secret Keamanan:</b><br>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+          <input id="secVal" readonly style="font-family:monospace;font-size:12px;background:#fff">
+          <button onclick="copySecret()">Salin</button>
+        </div>
+        <div class="m" style="margin-top:4px">Kunci ini otomatis tertanam saat Anda menekan tombol <b>Unduh agent.py</b> di atas.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">📘 Panduan Menambah PC Klien Baru</h3>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <b>Cek Nama Komputer (Hostname) di PC Klien</b><br>
+          <span class="m">Buka CMD di PC klien lalu ketik <code>hostname</code> (contoh hasil: <code>PC-01</code>). Pastikan <b>ID Komputer</b> yang didaftarkan di tabel sebelah kiri sama persis (huruf kapital).</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <b>Pasang Python &amp; Library Requests</b><br>
+          <span class="m">Install Python 3.9+ di Windows klien (centang <i>Add Python to PATH</i>), lalu buka CMD dan jalankan:</span>
+          <pre>pip install requests</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <b>Unduh &amp; Jalankan <code>agent.py</code></b><br>
+          <span class="m">Klik tombol hijau <b>Unduh agent.py</b> di atas, salin file tersebut ke PC klien (misal di <code>C:\Billing\agent.py</code>), lalu jalankan:</span>
+          <pre>python C:\Billing\agent.py</pre>
+          <span class="m">Layar PC klien akan langsung terkunci otomatis dan status di tabel berubah menjadi <span class="badge on">ONLINE</span>.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <b>Pasang Autostart Saat Windows Menyala</b><br>
+          <span class="m">Tekan <code>Win + R</code>, ketik <code>shell:startup</code>, lalu buat file <code>start_billing.bat</code> di folder tersebut berisi:</span>
+          <pre>@echo off
+start "" pythonw C:\Billing\agent.py</pre>
+        </div>
+      </div>
+      <div class="step" style="margin-bottom:0">
+        <div class="step-num">5</div>
+        <div>
+          <b>Uji Koneksi &amp; Semua Fitur</b><br>
+          <span class="m">Klik tombol <b>Tes Ping</b> di tabel PC untuk mengirim pesan uji coba ke layar klien, lalu coba <b>Mulai Sesi</b> di tab Billing.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<!-- DIALOG -->
-<dialog id="dLogin"><h3>Masuk kasir</h3><div class="m">Pakai akun yang sama dengan DCC APP (email harus terdaftar sebagai staf billing).</div>
-  <label>Email</label><input id="lM" type="email" autocomplete="username"><label>Password</label><input id="lP" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+<!-- DIALOG LOGIN -->
+<dialog id="dLogin"><h3>Masuk Kasir</h3><div class="m">Gunakan akun staf yang terdaftar di Authentication Supabase Anda.</div>
+  <label>Email</label><input id="lM" type="email" autocomplete="username">
+  <label>Password</label><input id="lP" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
   <div class="ft"><button class="p" onclick="login()">Masuk</button></div></dialog>
 
+<!-- DIALOG TAMBAH / EDIT PC -->
+<dialog id="dPc"><h3 id="pcT">Tambah Komputer Klien</h3>
+  <label>ID Komputer / Hostname Windows (wajib sama dengan hasil perintah <code>hostname</code>)</label>
+  <input id="pcId" placeholder="Contoh: PC-01" style="text-transform:uppercase">
+  <label>Nama Tampilan di Dashboard</label>
+  <input id="pcNm" placeholder="Contoh: PC-01 (Reguler)">
+  <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="savePc()">Simpan PC</button></div></dialog>
+
+<!-- DIALOG MULAI / TAMBAH WAKTU -->
 <dialog id="dS"><h3 id="sT"></h3>
   <label>Paket</label><select id="sPk" onchange="sCalc()"></select>
   <div id="sCu"><label>Nama pelanggan (opsional)</label><input id="sCust"></div>
@@ -103,6 +201,7 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
   <div class="tot" id="sTot"></div>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="sNext()">Lanjut ke Pembayaran →</button></div></dialog>
 
+<!-- DIALOG PEMBAYARAN -->
 <dialog id="dP"><h3>Pembayaran</h3><div class="m" id="pT"></div><div class="tot" id="pTot"></div>
   <label>Metode pembayaran</label><select id="pM" onchange="pUp()"><option>Cash</option><option>Cashless</option></select>
   <div id="pCa"><label>Uang diterima (opsional)</label><input id="pRec" type="number" min="0" oninput="pUp()"><div class="m" id="pChg"></div></div>
@@ -110,9 +209,11 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
     <label class="ck"><input type="checkbox" id="pChk" onchange="pUp()"> Saya sudah memastikan pembayaran cashless diterima.</label></div>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" id="pOk" onclick="pGo()">Konfirmasi &amp; Catat</button></div></dialog>
 
+<!-- DIALOG PINDAH PC -->
 <dialog id="dMv"><h3>Pindahkan sesi</h3><label>Ke PC (yang kosong &amp; online)</label><select id="mvTo"></select>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="doMove()">Pindahkan</button></div></dialog>
 
+<!-- DIALOG PRODUK -->
 <dialog id="dPr"><h3 id="prT"></h3>
   <label>Nama</label><input id="prN"><label>Kategori</label><input id="prC" placeholder="Minuman / Makanan / Printing">
   <label>Jenis</label><select id="prK" onchange="toggleProdStock()"><option value="barang">Barang (berstok)</option><option value="jasa">Jasa (tanpa stok)</option></select>
@@ -120,47 +221,45 @@ input,select{width:100%;padding:8px 10px;border:1px solid var(--l);border-radius
   <div id="prSt"><label>Stok awal</label><input id="prS" type="number" min="0" value="0"></div>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="saveProd()">Simpan</button></div></dialog>
 
+<!-- DIALOG RESTOCK -->
 <dialog id="dRs"><h3 id="rsT"></h3><label>Jumlah masuk</label><input id="rsQ" type="number" min="1" value="10">
   <label>Total biaya belanja (Rp, isi 0 jika tidak dicatat)</label><input id="rsC" type="number" min="0" value="0">
   <label>Dibayar dengan</label><select id="rsM"><option>Cash</option><option>Cashless</option></select>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="doRestock()">Tambah stok</button></div></dialog>
 
+<!-- DIALOG PENGELUARAN -->
 <dialog id="dEx"><h3>Catat pengeluaran</h3>
   <label>Kategori</label><select id="exC"><option>Belanja Stok</option><option>Listrik</option><option>Internet</option><option>Gaji</option><option>Perawatan</option><option>Lainnya</option></select>
   <label>Keterangan</label><input id="exD"><label>Jumlah (Rp)</label><input id="exA" type="number" min="1">
   <label>Metode</label><select id="exM"><option>Cash</option><option>Cashless</option></select>
   <div class="ft"><button onclick="this.closest('dialog').close()">Batal</button><button class="p" onclick="saveExp()">Simpan</button></div></dialog>
 
-<dialog id="dSet"><h3>Pengaturan</h3>
+<!-- DIALOG PENGATURAN TARIF & PAKET -->
+<dialog id="dSet"><h3>Pengaturan Tarif &amp; Paket</h3>
   <label>Tarif per menit-blok (Rp per 10 menit, dipakai bila tanpa paket)</label><div style="display:flex;gap:6px"><input id="stRate" type="number" min="0" step="100"><button onclick="saveRate()">Simpan</button></div>
-  <label>Paket</label><div id="pkL"></div>
+  <label>Paket Billing</label><div id="pkL"></div>
   <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-top:8px"><input id="pkN" placeholder="Nama paket"><input id="pkM" type="number" placeholder="Menit"><input id="pkP" type="number" placeholder="Harga"><button onclick="addPkg()">＋</button></div>
-  <div class="ft"><button class="d" onclick="logout()">Keluar</button><button class="p" onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
+  <div class="ft"><button class="d" onclick="logout()">Keluar Akun</button><button class="p" onclick="this.closest('dialog').close()">Tutup</button></div></dialog>
 <div id="toast"></div>
 
 <script>
-/* Konfigurasi Supabase (Base Project URL & Anon Public Key) */
-const SUPABASE_URL = "https://rdwgtohoizmgzcmarybj.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkd2d0b2hvaXptZ3pjbWFyeWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMzYzNTYsImV4cCI6MjEwNzkxMjM1Nn0._uxw-rNIysobQATHIOTha5Zhfk0HtYNwq4wQiejhlW8";
+const SUPABASE_URL = "https://xmfmlmognktzhkhphjub.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm1sbW9nbmt0emhraHBoanViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NzYzMjIsImV4cCI6MjEwODI1MjMyMn0.QT3wGcLC5Z-8trJVeCfWfDZJs5PCEe3FQxVd_xqH_uY";
 
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(+n || 0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-let sb, view = 'billing', mode, P, q = {}, edit = null, deb;
-const S = { pcs: [], prods: [], pkgs: [], rate: 1000, sel: null, cart: {}, cartPc: '', tod: [], fin: [] };
+let sb, view = 'billing', mode, P, q = {}, edit = null, editPc = null, deb;
+const S = { pcs: [], prods: [], pkgs: [], rate: 1000, secret: '', sel: null, cart: {}, cartPc: '', tod: [], fin: [] };
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3800); }
-const online = p => p.last_seen && Date.now() - new Date(p.last_seen) < 60000;
+const online = p => p.last_seen && Date.now() - new Date(p.last_seen) < 45000;
 const active = p => p.status === 'dipakai' && p.end_time && new Date(p.end_time) > Date.now();
 const pcOf = id => S.pcs.find(p => p.id === id);
 const pcName = id => (pcOf(id) || {}).name || id;
 
 /* ---------- login & data ---------- */
 async function boot() {
-  if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('PASTE') || SUPABASE_KEY.includes('PASTE')) {
-    document.body.innerHTML = '<p style="padding:30px">Isi SUPABASE_URL dan SUPABASE_KEY di bagian atas script index.html.</p>';
-    return;
-  }
   sb = supabase.createClient(SUPABASE_URL.replace(/\/rest\/v1\/?$/, ''), SUPABASE_KEY);
   const { data } = await sb.auth.getSession();
   data.session ? start() : $('dLogin').showModal();
@@ -174,24 +273,30 @@ async function logout() { await sb.auth.signOut(); location.reload(); }
 let started = false;
 async function start() {
   if (started) return; started = true;
-  const r = await sb.rpc('wn_is_staff');
-  if (!r.data) { toast('Email ini belum terdaftar sebagai staf billing. Tambahkan di tabel wn_staff.'); }
   $('fFrom').value = $('fTo').value = ymd(new Date());
   await refresh();
-  sb.channel('wn').on('postgres_changes', { event: '*', schema: 'public' }, () => { clearTimeout(deb); deb = setTimeout(refresh, 1200); }).subscribe();
-  setInterval(refresh, 20000);
+  sb.channel('kasirku').on('postgres_changes', { event: '*', schema: 'public' }, () => { clearTimeout(deb); deb = setTimeout(refresh, 1000); }).subscribe();
+  setInterval(refresh, 15000);
 }
 async function refresh() {
   if (!sb) return;
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const r = await Promise.all([
-    sb.from('wn_pcs').select('*').order('name'), sb.from('wn_products').select('*').order('name'),
-    sb.from('wn_packages').select('*').order('minutes'), sb.from('wn_settings').select('*').eq('key', 'rate_per_10min').maybeSingle(),
-    sb.from('wn_finance').select('kind,amount,method').gte('created_at', d0.toISOString())]);
+    sb.from('pcs').select('*').order('name'),
+    sb.from('products').select('*').order('name'),
+    sb.from('packages').select('*').order('minutes'),
+    sb.from('settings').select('*'),
+    sb.from('finance').select('kind,amount,method').gte('created_at', d0.toISOString())
+  ]);
   const e = r.find(x => x.error);
   if (e) { $('sync').textContent = 'gagal sinkron: ' + e.error.message; return; }
-  S.pcs = r[0].data || []; S.prods = r[1].data || []; S.pkgs = r[2].data || [];
-  if (r[3].data) S.rate = +r[3].data.value;
+  S.pcs = r[0].data || [];
+  S.prods = r[1].data || [];
+  S.pkgs = r[2].data || [];
+  (r[3].data || []).forEach(st => {
+    if (st.key === 'rate_per_10min') S.rate = +st.value;
+    if (st.key === 'client_secret') S.secret = st.value;
+  });
   S.tod = r[4].data || [];
   if (S.sel && !pcOf(S.sel)) S.sel = null;
   render();
@@ -206,21 +311,26 @@ async function run(p, msg) {
   return true;
 }
 
-/* ---------- tampilan ---------- */
+/* ---------- navigasi ---------- */
 $('nav').onclick = e => {
   const v = e.target.dataset.v; if (!v) return; view = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ['billing', 'kasir', 'stok', 'keu'].forEach(x => $('v-' + x).hidden = x !== v);
+  ['billing', 'kasir', 'stok', 'keu', 'pcs'].forEach(x => $('v-' + x).hidden = x !== v);
   if (v === 'keu') loadFin();
   render();
 };
-function render() { renderBilling(); renderKasir(); renderStok(); }
+function render() { renderBilling(); renderKasir(); renderStok(); renderPcs(); }
 const MON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z"/></svg>';
+
+/* ---------- tampilan billing ---------- */
 function renderBilling() {
-  $('grid').innerHTML = S.pcs.map(p => { const use = active(p), cls = !online(p) ? 'off' : use ? 'use' : 'free';
+  $('grid').innerHTML = S.pcs.map(p => {
+    const use = active(p), cls = !online(p) ? 'off' : use ? 'use' : 'free';
     return `<div class="pc ${cls} ${S.sel === p.id ? 'sel' : ''}" onclick="selPc('${esc(p.id)}')">${MON}<b>${esc(p.name)}</b>
-      <div class="tm" data-end="${use ? esc(p.end_time) : ''}">${use ? '--:--:--' : cls === 'off' ? 'OFFLINE' : 'Kosong'}</div><div class="m">${use ? esc(p.customer || 'Pelanggan') : '&nbsp;'}</div></div>`; }).join('')
-    || '<div class="card m">Belum ada PC. PC muncul otomatis saat program klien dijalankan.</div>';
+      <div class="tm" data-end="${use ? esc(p.end_time) : ''}">${use ? '--:--:--' : cls === 'off' ? 'OFFLINE' : 'Kosong'}</div>
+      <div class="m">${use ? esc(p.customer || 'Pelanggan') : esc(p.id)}</div></div>`;
+  }).join('') || '<div class="card m">Belum ada PC terdaftar. Buka tab <b>Kelola PC &amp; Panduan</b> untuk menambah komputer klien.</div>';
+
   const use = S.pcs.filter(active).length, on = S.pcs.filter(online).length, inc = S.tod.filter(x => x.kind === 'pemasukan').reduce((a, x) => a + +x.amount, 0);
   $('stats').innerHTML = `<span>PC<br><b>${S.pcs.length}</b></span><span>Dipakai<br><b>${use}</b></span><span>Online<br><b>${on}</b></span><span>Pemasukan hari ini<br><b>${rp(inc)}</b></span>`;
   const p = pcOf(S.sel), a = p && active(p), o = p && online(p);
@@ -228,11 +338,194 @@ function renderBilling() {
   $('bMsg').disabled = !o; $('bRs').disabled = !o; $('bOff').disabled = !o; $('bOrd').disabled = !p;
 }
 function selPc(id) { S.sel = S.sel === id ? null : id; renderBilling(); }
-setInterval(() => document.querySelectorAll('.tm[data-end]').forEach(el => { if (!el.dataset.end) return;
+setInterval(() => document.querySelectorAll('.tm[data-end]').forEach(el => {
+  if (!el.dataset.end) return;
   const s = Math.max(0, Math.floor((new Date(el.dataset.end) - Date.now()) / 1000));
-  el.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad).join(':'); el.classList.toggle('low', s < 300); }), 1000);
+  el.textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad).join(':');
+  el.classList.toggle('low', s < 300);
+}), 1000);
 
-/* ---------- pembayaran (dipakai semua transaksi) ---------- */
+/* ---------- kelola pc & panduan ---------- */
+function renderPcs() {
+  if ($('secVal')) $('secVal').value = S.secret || '(Memuat...)';
+  $('tPcs').innerHTML = S.pcs.map(p => {
+    const on = online(p);
+    const seen = p.last_seen ? new Date(p.last_seen).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' }) : 'Belum pernah terhubung';
+    return `<tr>
+      <td><code>${esc(p.id)}</code></td>
+      <td><b>${esc(p.name)}</b></td>
+      <td><span class="badge ${on ? 'on' : 'off'}">${on ? 'ONLINE' : 'OFFLINE'}</span></td>
+      <td class="m">${seen}</td>
+      <td class="n">
+        <button onclick="pingPc('${esc(p.id)}')">Tes Ping</button>
+        <button onclick="openPcForm('${esc(p.id)}')">Edit</button>
+        <button class="d" onclick="delPc('${esc(p.id)}')">Hapus</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="m">Belum ada komputer klien. Klik <b>+ Tambah PC Klien</b> untuk memulai.</td></tr>';
+}
+function openPcForm(id) {
+  editPc = id ? pcOf(id) : null;
+  $('pcT').textContent = editPc ? 'Edit Komputer Klien' : 'Tambah Komputer Klien';
+  $('pcId').value = editPc ? editPc.id : '';
+  $('pcId').disabled = !!editPc;
+  $('pcNm').value = editPc ? editPc.name : '';
+  $('dPc').showModal();
+}
+async function savePc() {
+  const id = $('pcId').value.trim().toUpperCase();
+  const name = $('pcNm').value.trim() || id;
+  if (!id) return toast('ID Komputer (Hostname) wajib diisi');
+  const qDb = editPc
+    ? sb.from('pcs').update({ name }).eq('id', editPc.id)
+    : sb.from('pcs').insert({ id, name });
+  if (await run(qDb, editPc ? 'Data PC diperbarui' : 'PC klien berhasil ditambahkan')) $('dPc').close();
+}
+async function delPc(id) {
+  const p = pcOf(id);
+  if (p && active(p)) return toast('Tidak bisa menghapus PC yang sedang memiliki sesi aktif');
+  if (confirm('Hapus komputer ' + pcName(id) + ' (' + id + ') dari daftar?')) {
+    await run(sb.from('pcs').delete().eq('id', id), 'Komputer dihapus');
+  }
+}
+async function pingPc(id) {
+  await run(sb.from('commands').insert({ pc_id: id, cmd: 'message', arg: 'Tes koneksi dari KasirKu Billing berhasil!' }), 'Pesan tes dikirim ke ' + pcName(id));
+}
+function copySecret() {
+  if (!S.secret) return;
+  navigator.clipboard.writeText(S.secret);
+  toast('Client Secret disalin ke clipboard');
+}
+function downloadAgent() {
+  const baseUrl = SUPABASE_URL.replace(/\/rest\/v1\/?$/, '');
+  const py = `"""
+KasirKu Billing - Program Klien (Windows)
+Butuh Python 3.9+ dan: pip install requests
+Jalankan: python agent.py
+"""
+import socket, subprocess, threading, time, tkinter as tk
+from tkinter import messagebox
+import requests
+
+SUPABASE_URL  = "${baseUrl}"
+SUPABASE_KEY  = "${SUPABASE_KEY}"
+CLIENT_SECRET = "${S.secret}"
+POLL_SECONDS  = 5
+
+PC_ID   = socket.gethostname().upper()
+PC_NAME = PC_ID
+
+state = {"end": None, "offset": 0.0, "messages": [], "display_name": PC_NAME}
+lock = threading.Lock()
+done_cmds = set()
+
+def rpc(fn, **params):
+    headers = {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}
+    if SUPABASE_KEY.startswith("eyJ"):
+        headers["Authorization"] = "Bearer " + SUPABASE_KEY
+    r = requests.post(f"{SUPABASE_URL}/rest/v1/rpc/{fn}", headers=headers, json=params, timeout=15)
+    if r.status_code >= 400:
+        raise RuntimeError(r.text)
+    return r.json() if r.text else None
+
+def run_command(c):
+    cmd, arg = c["cmd"], c.get("arg") or ""
+    if cmd == "shutdown":
+        subprocess.run(["shutdown", "/s", "/t", "10"])
+    elif cmd == "restart":
+        subprocess.run(["shutdown", "/r", "/t", "10"])
+    elif cmd == "lock":
+        with lock:
+            state["end"] = None
+    elif cmd == "message":
+        with lock:
+            state["messages"].append(arg)
+
+def poll_loop():
+    while True:
+        try:
+            d = rpc("pc_heartbeat", p_pc_id=PC_ID, p_pc_name=PC_NAME, p_secret=CLIENT_SECRET)
+            with lock:
+                state["offset"] = d["server_epoch"] - time.time()
+                state["end"] = d["end_epoch"] if d["status"] == "dipakai" and d["end_epoch"] else None
+                if d.get("pc_name"):
+                    state["display_name"] = d["pc_name"]
+            for c in d.get("commands", []):
+                if c["id"] not in done_cmds:
+                    done_cmds.add(c["id"])
+                    run_command(c)
+                rpc("pc_ack", p_secret=CLIENT_SECRET, p_command_id=c["id"])
+        except Exception as e:
+            print("poll gagal:", e)
+        time.sleep(POLL_SECONDS)
+
+def remaining():
+    with lock:
+        if state["end"] is None:
+            return 0
+        return max(0, state["end"] - (time.time() + state["offset"]))
+
+class App:
+    def __init__(self):
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.lockwin = self.make_lock()
+        self.timer = self.make_timer()
+        self.tick()
+
+    def make_lock(self):
+        w = tk.Toplevel(self.root)
+        w.configure(bg="#172033")
+        w.attributes("-fullscreen", True, "-topmost", True)
+        w.protocol("WM_DELETE_WINDOW", lambda: None)
+        self.title_lbl = tk.Label(w, text="🔒 " + PC_NAME, fg="white", bg="#172033", font=("Segoe UI", 44, "bold"))
+        self.title_lbl.pack(expand=True, pady=(200, 0))
+        tk.Label(w, text="Silakan hubungi kasir untuk memulai sesi", fg="#9aa4bd", bg="#172033", font=("Segoe UI", 20)).pack(expand=True, pady=(0, 200))
+        return w
+
+    def make_timer(self):
+        w = tk.Toplevel(self.root)
+        w.overrideredirect(True)
+        w.attributes("-topmost", True)
+        w.geometry("+20+20")
+        self.lbl = tk.Label(w, text="", fg="white", bg="#5367e8", font=("Segoe UI", 14, "bold"), padx=14, pady=6)
+        self.lbl.pack()
+        w.withdraw()
+        return w
+
+    def tick(self):
+        with lock:
+            dname = state["display_name"]
+            msgs, state["messages"] = state["messages"], []
+        self.title_lbl.config(text="🔒 " + dname)
+        left = remaining()
+        if left > 0:
+            self.lockwin.withdraw()
+            self.timer.deiconify()
+            self.timer.attributes("-topmost", True)
+            m, s = divmod(int(left), 60)
+            h, m = divmod(m, 60)
+            self.lbl.config(text=f"Sisa waktu  {h:02d}:{m:02d}:{s:02d}", bg="#d94b5b" if left < 300 else "#5367e8")
+        else:
+            self.timer.withdraw()
+            self.lockwin.deiconify()
+            self.lockwin.attributes("-topmost", True)
+            self.lockwin.focus_force()
+        for m in msgs:
+            messagebox.showinfo("Pesan dari kasir", m)
+        self.root.after(1000, self.tick)
+
+if __name__ == "__main__":
+    threading.Thread(target=poll_loop, daemon=True).start()
+    App().root.mainloop()
+`;
+  const url = URL.createObjectURL(new Blob([py], { type: 'text/x-python;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'agent.py'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('File agent.py terkonfigurasi berhasil diunduh');
+}
+
+/* ---------- pembayaran ---------- */
 function pay(title, total, fn) {
   P = { total, fn }; $('pT').textContent = title; $('pTot').textContent = rp(total);
   $('pM').value = 'Cash'; $('pChk').checked = false; $('pRec').value = ''; pUp(); $('dP').showModal();
@@ -265,18 +558,18 @@ function sNext() {
   if (!q.pk && (!q.min || q.min % 10)) return toast('Durasi harus kelipatan 10 menit');
   const id = S.sel, cust = $('sCust').value.trim(), add = mode === 'add'; $('dS').close();
   pay((add ? 'Tambah waktu · ' : 'Mulai sesi · ') + pcName(id), q.price, (m, c) => add
-    ? sb.rpc('wn_add_time', { p_pc_id: id, p_minutes: q.min, p_package: q.pk, p_method: m, p_confirmed: c })
-    : sb.rpc('wn_start_session', { p_pc_id: id, p_minutes: q.min, p_package: q.pk, p_customer: cust, p_method: m, p_confirmed: c }));
+    ? sb.rpc('add_time', { p_pc_id: id, p_minutes: q.min, p_package: q.pk, p_method: m, p_confirmed: c })
+    : sb.rpc('start_session', { p_pc_id: id, p_minutes: q.min, p_package: q.pk, p_customer: cust, p_method: m, p_confirmed: c }));
 }
-function endSes() { if (confirm('Akhiri sesi ' + pcName(S.sel) + ' sekarang? Layar akan dikunci.')) run(sb.rpc('wn_end_session', { p_pc_id: S.sel }), 'Sesi diakhiri'); }
+function endSes() { if (confirm('Akhiri sesi ' + pcName(S.sel) + ' sekarang? Layar akan dikunci.')) run(sb.rpc('end_session', { p_pc_id: S.sel }), 'Sesi diakhiri'); }
 function openMove() {
   const free = S.pcs.filter(p => p.id !== S.sel && online(p) && !active(p));
   if (!free.length) return toast('Tidak ada PC kosong yang online');
   $('mvTo').innerHTML = free.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); $('dMv').showModal();
 }
-function doMove() { $('dMv').close(); run(sb.rpc('wn_move_session', { p_from: S.sel, p_to: $('mvTo').value }), 'Sesi dipindahkan'); }
-function cmd(c) { if (confirm((c === 'shutdown' ? 'MATIKAN ' : 'RESTART ') + pcName(S.sel) + '? Pekerjaan yang belum disimpan bisa hilang.')) run(sb.from('wn_commands').insert({ pc_id: S.sel, cmd: c }), 'Perintah dikirim'); }
-function msgPc() { const t = prompt('Pesan untuk ' + pcName(S.sel) + ':'); if (t) run(sb.from('wn_commands').insert({ pc_id: S.sel, cmd: 'message', arg: t }), 'Pesan dikirim'); }
+function doMove() { $('dMv').close(); run(sb.rpc('move_session', { p_from: S.sel, p_to: $('mvTo').value }), 'Sesi dipindahkan'); }
+function cmd(c) { if (confirm((c === 'shutdown' ? 'MATIKAN ' : 'RESTART ') + pcName(S.sel) + '? Pekerjaan yang belum disimpan bisa hilang.')) run(sb.from('commands').insert({ pc_id: S.sel, cmd: c }), 'Perintah dikirim'); }
+function msgPc() { const t = prompt('Pesan untuk ' + pcName(S.sel) + ':'); if (t) run(sb.from('commands').insert({ pc_id: S.sel, cmd: 'message', arg: t }), 'Pesan dikirim'); }
 function orderFor() { S.cartPc = S.sel; document.querySelector('#nav [data-v=kasir]').click(); }
 
 /* ---------- kasir item ---------- */
@@ -294,22 +587,18 @@ function renderKasir() {
 }
 function addCart(id) { cartQty(id, 1); }
 function cartQty(id, d) {
-  const p = S.prods.find(x => x.id === id);
-  if (!p) return;
+  const p = S.prods.find(x => x.id === id); if (!p) return;
   let n = (S.cart[id] || 0) + d;
   if (p.kind === 'barang' && n > p.stock) { n = p.stock; toast('Stok hanya ' + p.stock); }
-  if (n <= 0) delete S.cart[id]; else S.cart[id] = n;
-  renderKasir();
+  if (n <= 0) delete S.cart[id]; else S.cart[id] = n; renderKasir();
 }
 function payCart() {
-  const items = Object.entries(S.cart)
-    .map(([id, qty]) => ({ id, qty, prod: S.prods.find(p => p.id === id) }))
-    .filter(x => x.prod);
-  if (!items.length) return toast('Keranjang kosong atau produk tidak ditemukan');
+  const items = Object.entries(S.cart).map(([id, qty]) => ({ id, qty, prod: S.prods.find(p => p.id === id) })).filter(x => x.prod);
+  if (!items.length) return toast('Keranjang kosong');
   const pc = $('kPc').value || null;
   const tot = items.reduce((a, i) => a + i.prod.price * i.qty, 0);
   const payload = items.map(({ id, qty }) => ({ id, qty }));
-  pay('Penjualan item' + (pc ? ' · ' + pcName(pc) : ''), tot, (m, c) => sb.rpc('wn_sell', { p_items: payload, p_pc_id: pc, p_method: m, p_confirmed: c }));
+  pay('Penjualan item' + (pc ? ' · ' + pcName(pc) : ''), tot, (m, c) => sb.rpc('sell_items', { p_items: payload, p_pc_id: pc, p_method: m, p_confirmed: c }));
   P.done = () => { S.cart = {}; S.cartPc = ''; renderKasir(); };
 }
 
@@ -320,32 +609,28 @@ function renderStok() {
     <td class="n"><button onclick="openProd('${esc(p.id)}')">Edit</button> ${p.kind === 'barang' ? `<button class="p" onclick="openRs('${esc(p.id)}')">+ Stok</button>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="7" class="m">Belum ada produk.</td></tr>';
 }
-function toggleProdStock() {
-  $('prSt').hidden = !!edit || $('prK').value === 'jasa';
-}
+function toggleProdStock() { $('prSt').hidden = !!edit || $('prK').value === 'jasa'; }
 function openProd(id) {
   edit = id ? S.prods.find(p => p.id === id) : null; $('prT').textContent = edit ? 'Edit produk' : 'Produk / jasa baru';
   $('prN').value = edit ? edit.name : ''; $('prC').value = edit ? edit.category || '' : ''; $('prK').value = edit ? edit.kind : 'barang';
-  $('prP').value = edit ? edit.price : ''; $('prH').value = edit ? edit.cost : 0; $('prS').value = 0;
-  toggleProdStock();
-  $('dPr').showModal();
+  $('prP').value = edit ? edit.price : ''; $('prH').value = edit ? edit.cost : 0; $('prS').value = 0; toggleProdStock(); $('dPr').showModal();
 }
 async function saveProd() {
   const row = { name: $('prN').value.trim(), category: $('prC').value.trim(), kind: $('prK').value, price: +$('prP').value, cost: +$('prH').value || 0 };
   if (!row.name || !(row.price >= 0) || $('prP').value === '') return toast('Nama dan harga wajib diisi');
   if (!edit) row.stock = row.kind === 'barang' ? parseInt($('prS').value, 10) || 0 : 0;
-  if (await run(edit ? sb.from('wn_products').update(row).eq('id', edit.id) : sb.from('wn_products').insert(row), 'Produk disimpan')) $('dPr').close();
+  if (await run(edit ? sb.from('products').update(row).eq('id', edit.id) : sb.from('products').insert(row), 'Produk disimpan')) $('dPr').close();
 }
 function openRs(id) { edit = S.prods.find(p => p.id === id); $('rsT').textContent = 'Tambah stok · ' + edit.name; $('dRs').showModal(); }
 async function doRestock() {
   const qty = parseInt($('rsQ').value, 10); if (!(qty >= 1)) return toast('Jumlah minimal 1');
-  if (await run(sb.rpc('wn_restock', { p_product: edit.id, p_qty: qty, p_cost: +$('rsC').value || 0, p_method: $('rsM').value }), 'Stok bertambah')) $('dRs').close();
+  if (await run(sb.rpc('restock_product', { p_product: edit.id, p_qty: qty, p_cost: +$('rsC').value || 0, p_method: $('rsM').value }), 'Stok bertambah')) $('dRs').close();
 }
 
 /* ---------- keuangan ---------- */
 async function loadFin() {
   const a = new Date($('fFrom').value + 'T00:00:00'), b = new Date($('fTo').value + 'T00:00:00'); b.setDate(b.getDate() + 1);
-  const r = await sb.from('wn_finance').select('*').gte('created_at', a.toISOString()).lt('created_at', b.toISOString()).order('created_at', { ascending: false }).limit(2000);
+  const r = await sb.from('finance').select('*').gte('created_at', a.toISOString()).lt('created_at', b.toISOString()).order('created_at', { ascending: false }).limit(2000);
   if (r.error) return toast('Gagal: ' + r.error.message); S.fin = r.data || [];
   const sum = f => S.fin.filter(f).reduce((s, x) => s + +x.amount, 0), inc = sum(x => x.kind === 'pemasukan'), out = sum(x => x.kind === 'pengeluaran');
   $('fSum').innerHTML = `<div class="card"><span class="m">Pemasukan</span><b class="in">${rp(inc)}</b></div><div class="card"><span class="m">Pengeluaran</span><b class="out">${rp(out)}</b></div>
@@ -356,9 +641,7 @@ async function loadFin() {
 function openExp() { $('exD').value = ''; $('exA').value = ''; $('dEx').showModal(); }
 async function saveExp() {
   const amount = +$('exA').value; if (!(amount > 0)) return toast('Isi jumlah pengeluaran');
-  if (await run(sb.from('wn_finance').insert({ kind: 'pengeluaran', category: $('exC').value, description: $('exD').value.trim(), amount, method: $('exM').value }), 'Pengeluaran dicatat')) {
-    $('dEx').close();
-  }
+  if (await run(sb.from('finance').insert({ kind: 'pengeluaran', category: $('exC').value, description: $('exD').value.trim(), amount, method: $('exM').value }), 'Pengeluaran dicatat')) $('dEx').close();
 }
 function csv() {
   const c = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -371,20 +654,13 @@ function csv() {
 /* ---------- pengaturan ---------- */
 function openSet() { if (!sb) return; $('stRate').value = S.rate; pkList(); $('dSet').showModal(); }
 function pkList() { $('pkL').innerHTML = S.pkgs.map(k => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">${esc(k.name)} · ${k.minutes} mnt · ${rp(k.price)}<button class="d" onclick="delPkg('${esc(k.id)}')">Hapus</button></div>`).join('') || '<span class="m">Belum ada paket.</span>'; }
-async function saveRate() { const v = +$('stRate').value; if (!(v >= 0)) return; if (await run(sb.from('wn_settings').update({ value: String(v) }).eq('key', 'rate_per_10min'), 'Tarif disimpan')) S.rate = v; }
+async function saveRate() { const v = +$('stRate').value; if (!(v >= 0)) return; if (await run(sb.from('settings').update({ value: String(v) }).eq('key', 'rate_per_10min'), 'Tarif disimpan')) S.rate = v; }
 async function addPkg() {
   const row = { name: $('pkN').value.trim(), minutes: +$('pkM').value, price: +$('pkP').value };
   if (!row.name || row.minutes < 10 || row.minutes % 10 || !(row.price >= 0) || $('pkP').value === '') return toast('Isi nama, menit (kelipatan 10), dan harga');
-  if (await run(sb.from('wn_packages').insert(row), 'Paket ditambah')) {
-    $('pkN').value = $('pkM').value = $('pkP').value = '';
-    pkList();
-  }
+  if (await run(sb.from('packages').insert(row), 'Paket ditambah')) { $('pkN').value = $('pkM').value = $('pkP').value = ''; pkList(); }
 }
-async function delPkg(id) {
-  if (confirm('Hapus paket ini?') && await run(sb.from('wn_packages').delete().eq('id', id), 'Paket dihapus')) {
-    pkList();
-  }
-}
+async function delPkg(id) { if (confirm('Hapus paket ini?') && await run(sb.from('packages').delete().eq('id', id), 'Paket dihapus')) pkList(); }
 boot();
 </script>
 </body>
